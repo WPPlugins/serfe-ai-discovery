@@ -4,12 +4,13 @@
  * Description: Publishes approved public WordPress content as alternative Markdown and discovery signals.
  * Author: Serfe
  * Author URI: https://www.serfe.com/en/
- * Version: 1.1.0
+ * Version: 1.1.1
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: serfe-ai-discovery
+ * Domain Path: /languages
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,6 +19,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'SERFE_AI_DISCOVERY_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SERFE_AI_DISCOVERY_URL', plugin_dir_url( __FILE__ ) );
+
+/** Load bundled translation files after WordPress has initialized localization. */
+function serfe_ai_discovery_load_translations() {
+	load_plugin_textdomain(
+		'serfe-ai-discovery',
+		false,
+		dirname( plugin_basename( __FILE__ ) ) . '/languages'
+	);
+}
+add_action( 'init', 'serfe_ai_discovery_load_translations' );
 
 $serfe_ai_discovery_headers = get_file_data( __FILE__, array( 'Version' => 'Version' ), 'plugin' );
 define( 'SERFE_AI_DISCOVERY_VERSION', $serfe_ai_discovery_headers['Version'] );

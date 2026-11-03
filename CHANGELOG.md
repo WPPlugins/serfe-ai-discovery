@@ -4,6 +4,15 @@ Notable user-facing changes in public releases of Serfe AI Discovery.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-02
+
+### Added
+- Added complete bundled administration translations for Spanish (Spain), Spanish (Argentina), and Portuguese (Brazil), with approved WordPress.org language packs taking priority when available.
+
+### Changed
+- Refined the WordPress.org listing and documentation to explain AI Discovery as a technical foundation for AEO and GEO within broader SEO, without guaranteeing AI visibility or citations.
+- Updated the Help & Support Serfe services banner with a dark blue gradient.
+
 ## [1.1.0] - 2026-10-21
 
 ### Added
