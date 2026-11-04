@@ -100,7 +100,7 @@ final class Readiness {
 					<?php /* translators: %s: comma-separated list of active page-cache plugins. */ ?>
 					<p class="description"><?php echo esc_html( sprintf( __( 'Active page cache detected: %s. If cached HTML pages were generated before updating discovery settings, purge the site cache before re-running checks.', 'serfe-ai-discovery' ), implode( ', ', $cache_plugins ) ) ); ?></p>
 				<?php endif; ?>
-				<details style="margin: 16px 0;"><summary><?php esc_html_e( 'About XML Sitemaps', 'serfe-ai-discovery' ); ?></summary>
+				<details class="serfe-help-details"><summary><?php esc_html_e( 'About XML Sitemaps', 'serfe-ai-discovery' ); ?></summary>
 					<p><?php esc_html_e( 'An XML sitemap lists canonical public URLs in a machine-readable format, helping crawlers and technical tools find the right pages.', 'serfe-ai-discovery' ); ?></p>
 					<p><?php esc_html_e( 'Include live public URLs only. Exclude redirects, noindex content, duplicates, private pages, search pages, cart, checkout, and account pages.', 'serfe-ai-discovery' ); ?></p>
 				</details>
@@ -120,7 +120,7 @@ final class Readiness {
 			<?php endif; ?>
 
 			<?php if ( $has_checks ) : ?>
-			<table class="widefat striped" style="max-width: 1000px; margin-top: 16px;">
+			<div class="serfe-data-table-wrap"><table class="widefat striped serfe-data-table serfe-data-table--readiness">
 				<thead><tr>
 					<th scope="col" style="width: 52px;"><?php esc_html_e( 'Status', 'serfe-ai-discovery' ); ?></th>
 					<th scope="col" style="width: 230px;"><?php esc_html_e( 'Capability', 'serfe-ai-discovery' ); ?></th>
@@ -140,7 +140,7 @@ final class Readiness {
 						</tr>
 					<?php endforeach; ?>
 				</tbody>
-			</table>
+			</table></div>
 			<?php endif; ?>
 
 			<?php if ( $has_checks ) : ?>
@@ -151,9 +151,9 @@ final class Readiness {
 			<?php $scanner = Discovery_Files_Admin::agent_ready_target( Discovery_Files::root_url( '/' ), wp_get_environment_type() ); ?>
 			<div class="card" style="max-width: 1000px; padding: 16px 24px; margin: 16px 0;">
 				<h3 style="margin-top: 0;"><?php esc_html_e( 'Optional external validation', 'serfe-ai-discovery' ); ?></h3>
-				<p><?php esc_html_e( 'Open Is It Agent-Ready in a new tab to check the publicly deployed site. No request is sent until you select this button.', 'serfe-ai-discovery' ); ?></p>
+				<p><?php esc_html_e( 'Open "Is It Agent-Ready" in a new tab to check the publicly deployed site. No request is sent until you select this button.', 'serfe-ai-discovery' ); ?></p>
 				<?php if ( $scanner['public'] ) : ?>
-					<p><a class="button button-secondary" href="<?php echo esc_url( $scanner['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Check this site with Is It Agent-Ready', 'serfe-ai-discovery' ); ?></a></p>
+					<p><a class="button button-secondary" href="<?php echo esc_url( $scanner['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Check this site with "Is It Agent-Ready"', 'serfe-ai-discovery' ); ?></a></p>
 				<?php else : ?>
 					<p class="description"><?php esc_html_e( 'External scanners cannot access local, private, or WordPress Playground environments. Test a public URL after deployment.', 'serfe-ai-discovery' ); ?></p>
 				<?php endif; ?>
@@ -557,31 +557,13 @@ final class Readiness {
 				'detail'       => __( 'WordPress Playground does not provide a reliable public loopback URL for these checks. Run them on a deployed public site.', 'serfe-ai-discovery' ),
 			);
 		}
-		$request_url = esc_url_raw( $url );
-		$args        = array(
+		$args     = array(
 			'timeout'             => 5,
 			'redirection'         => 0,
 			'limit_response_size' => 524288,
 			'headers'             => $headers,
 		);
-		$response    = wp_safe_remote_get( $request_url, $args );
-
-		/*
-		 * Docker development hosts such as WordPress.localhost resolve on the
-		 * browser host but not necessarily in the WordPress container. Retry only
-		 * these local hostnames through Apache's loopback address, preserving Host.
-		 */
-		if ( is_wp_error( $response ) && self::is_local_hostname( $request_url ) ) {
-			$parts                    = wp_parse_url( $request_url );
-			$host                     = $parts['host'];
-			$host_header              = isset( $parts['port'] ) ? $host . ':' . $parts['port'] : $host;
-			$path                     = isset( $parts['path'] ) ? $parts['path'] : '/';
-			$path                    .= isset( $parts['query'] ) ? '?' . $parts['query'] : '';
-			$loopback_headers         = $headers;
-			$loopback_headers['Host'] = $host_header;
-			$args['headers']          = $loopback_headers;
-			$response                 = wp_remote_get( 'http://127.0.0.1' . $path, $args );
-		}
+		$response = Discovery_Files::loopback_get( $url, $args );
 
 		if ( is_wp_error( $response ) ) {
 			return array(
@@ -671,12 +653,6 @@ final class Readiness {
 	public static function is_wordpress_playground_url( $url ) {
 		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
 		return 'playground.wordpress.net' === $host || substr( $host, -25 ) === '.playground.wordpress.net';
-	}
-
-	/** @return bool */
-	private static function is_local_hostname( $url ) {
-		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
-		return 'localhost' === $host || substr( $host, -10 ) === '.localhost' || substr( $host, -5 ) === '.test';
 	}
 
 	/** @return array<string, string> */

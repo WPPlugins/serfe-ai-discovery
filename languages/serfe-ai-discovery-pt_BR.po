@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Serfe AI Discovery 1.1.1\n"
+"Project-Id-Version: Serfe AI Discovery 1.1.2\n"
 "Report-Msgid-Bugs-To: https://github.com/Serfe/serfe-ai-discovery/issues\n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: 2026-11-02 00:00+0000\n"
@@ -940,14 +940,14 @@ msgid "Optional external validation"
 msgstr "Validação externa opcional"
 
 msgid ""
-"Open Is It Agent-Ready in a new tab to check the publicly deployed site. No "
-"request is sent until you select this button."
+"Open \"Is It Agent-Ready\" in a new tab to check the publicly deployed site. "
+"No request is sent until you select this button."
 msgstr ""
-"Abra o Is It Agent-Ready em uma nova aba para verificar o site público "
+"Abra \"Is It Agent-Ready\" em uma nova aba para verificar o site público "
 "implantado. Nenhuma solicitação é enviada até que você selecione este botão."
 
-msgid "Check this site with Is It Agent-Ready"
-msgstr "Verificar este site com Is It Agent-Ready"
+msgid "Check this site with \"Is It Agent-Ready\""
+msgstr "Verificar este site com \"Is It Agent-Ready\""
 
 msgid ""
 "External scanners cannot access local, private, or WordPress Playground "

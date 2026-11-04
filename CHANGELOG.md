@@ -4,6 +4,15 @@ Notable user-facing changes in public releases of Serfe AI Discovery.
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-04
+
+### Fixed
+- Added Docker loopback support for local discovery-file publication and checks when canonical localhost URLs use explicit ports.
+
+### Changed
+- Refined plugin administration with accessible navigation, clearer advanced Markdown controls, and responsive data tables.
+- Clarified that "Is It Agent-Ready" is an optional external validation tool.
+
 ## [1.1.1] - 2026-11-02
 
 ### Added

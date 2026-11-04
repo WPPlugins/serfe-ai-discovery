@@ -306,11 +306,11 @@ final class Settings {
 		$has_custom = ! empty( $choices['blocked_post_types'] ) || ! empty( $choices['blocked_paths'] );
 		$open_attr  = $has_custom ? 'open' : '';
 		printf(
-			'<details %s style="margin-top: 24px; padding: 12px 16px; background: #fff; border: 1px solid #c3c4c7; border-radius: 4px;"><summary style="font-size: 1.1em; font-weight: 600; cursor: pointer; color: #1d2327;">%s</summary>',
+			'<details class="serfe-help-details serfe-help-details--advanced" %s><summary>%s</summary>',
 			esc_attr( $open_attr ),
 			esc_html__( 'Advanced Settings', 'serfe-ai-discovery' )
 		);
-		echo '<p style="margin-top: 8px; color: #646970;">' . esc_html__( 'Exclude public content types or exact URL paths. Markdown otherwise applies to all supported public content.', 'serfe-ai-discovery' ) . '</p>';
+		echo '<p class="serfe-help-details__intro">' . esc_html__( 'Exclude public content types or exact URL paths. Markdown otherwise applies to all supported public content.', 'serfe-ai-discovery' ) . '</p>';
 	}
 
 	/** Render the Markdown master switch. */
@@ -362,7 +362,8 @@ final class Settings {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation.
 		$requested = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview';
 		$tab       = isset( $tabs[ $requested ] ) ? $requested : ( 'files' === $requested ? 'robots' : 'overview' );
-		echo '<div class="wrap"><h1>' . esc_html__( 'Serfe AI Discovery', 'serfe-ai-discovery' ) . '</h1><nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Serfe AI Discovery sections', 'serfe-ai-discovery' ) . '">';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Serfe AI Discovery', 'serfe-ai-discovery' ) . '</h1>';
+		echo '<nav class="nav-tab-wrapper serfe-settings-tabs" aria-label="' . esc_attr__( 'Serfe AI Discovery sections', 'serfe-ai-discovery' ) . '">';
 		foreach ( $tabs as $key => $label ) {
 			$url = add_query_arg(
 				array(
@@ -371,17 +372,17 @@ final class Settings {
 				),
 				admin_url( 'admin.php' )
 			);
-			printf( '<a class="nav-tab %s" href="%s" %s>%s</a>', esc_attr( $key === $tab ? 'nav-tab-active' : '' ), esc_url( $url ), $key === $tab ? 'aria-current="page"' : '', esc_html( $label ) );
+			printf( '<a class="nav-tab serfe-settings-tabs__tab %s" href="%s" %s>%s</a>', esc_attr( $key === $tab ? 'nav-tab-active' : '' ), esc_url( $url ), $key === $tab ? 'aria-current="page"' : '', esc_html( $label ) );
 		}
-		echo '</nav>';
+		echo '<span class="serfe-settings-tabs__indicator" aria-hidden="true"></span></nav>';
 		switch ( $tab ) {
 			case 'markdown':
 				$this->render_markdown_guidance();
 				echo '<form action="options.php" method="post">';
 				settings_fields( self::GROUP );
 				do_settings_sections( self::PAGE );
-				echo '</details>';
 				submit_button( __( 'Save Advanced Settings', 'serfe-ai-discovery' ) );
+				echo '</details>';
 				echo '</form>';
 				$this->render_markdown_urls();
 				break;
@@ -431,7 +432,7 @@ final class Settings {
 
 	/** Explain Markdown publication before an administrator changes its switches. */
 	private function render_markdown_guidance() {
-		echo '<details style="margin: 16px 0;"><summary>' . esc_html__( 'About Markdown negotiation', 'serfe-ai-discovery' ) . '</summary>';
+		echo '<details class="serfe-help-details"><summary>' . esc_html__( 'About Markdown negotiation', 'serfe-ai-discovery' ) . '</summary>';
 		echo '<p>' . esc_html__( 'What it does: Returns an alternative Markdown representation of public content when a compatible client requests it.', 'serfe-ai-discovery' ) . '</p>';
 		echo '<p>' . esc_html__( 'Why it helps: Removes unnecessary presentation markup while browsers continue receiving HTML.', 'serfe-ai-discovery' ) . '</p>';
 		echo '<p>' . esc_html__( 'Important: HTML remains the canonical customer-facing version. Markdown availability does not guarantee crawler usage or AI citations.', 'serfe-ai-discovery' ) . '</p></details>';
@@ -481,12 +482,12 @@ final class Settings {
 		if ( ! $rows ) {
 			echo '<p>' . esc_html__( 'No item or archive currently passes the publication policy.', 'serfe-ai-discovery' ) . '</p>';
 		} else {
-			echo '<table class="widefat striped" style="max-width: 1000px;"><thead><tr><th>' . esc_html__( 'Content', 'serfe-ai-discovery' ) . '</th><th>HTML</th><th>Markdown</th></tr></thead><tbody>';
+			echo '<div class="serfe-data-table-wrap"><table class="widefat striped serfe-data-table serfe-data-table--markdown"><thead><tr><th>' . esc_html__( 'Content', 'serfe-ai-discovery' ) . '</th><th>HTML</th><th>Markdown</th></tr></thead><tbody>';
 			foreach ( $rows as $row ) {
 				$markdown = Discovery::markdown_url( $row[1] );
 				printf( '<tr><td>%s</td><td><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></td><td><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></td></tr>', esc_html( $row[0] ), esc_url( $row[1] ), esc_html( $row[1] ), esc_url( $markdown ), esc_html( $markdown ) );
 			}
-			echo '</tbody></table>';
+			echo '</tbody></table></div>';
 		}
 		echo '<p class="description">' . esc_html__( 'Shows the last 10 edited approved items.', 'serfe-ai-discovery' ) . '</p>';
 
@@ -694,7 +695,7 @@ final class Settings {
 			echo '<div class="notice notice-success inline"><p>' . esc_html__( 'Checks refreshed.', 'serfe-ai-discovery' ) . '</p></div>';
 		}
 		echo '<div class="notice notice-info inline"><p>' . esc_html__( 'Public discovery features are opt-in. Validation runs only when an administrator requests it.', 'serfe-ai-discovery' ) . '</p></div>';
-		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Capability', 'serfe-ai-discovery' ) . '</th><th>' . esc_html__( 'State', 'serfe-ai-discovery' ) . '</th><th>' . esc_html__( 'Last validation', 'serfe-ai-discovery' ) . '</th><th>' . esc_html__( 'Next action', 'serfe-ai-discovery' ) . '</th></tr></thead><tbody>';
+		echo '<div class="serfe-data-table-wrap"><table class="widefat striped serfe-data-table serfe-data-table--overview"><thead><tr><th>' . esc_html__( 'Capability', 'serfe-ai-discovery' ) . '</th><th>' . esc_html__( 'State', 'serfe-ai-discovery' ) . '</th><th>' . esc_html__( 'Last validation', 'serfe-ai-discovery' ) . '</th><th>' . esc_html__( 'Next action', 'serfe-ai-discovery' ) . '</th></tr></thead><tbody>';
 		foreach ( $this->overview_rows() as $row ) {
 			$validated = '' !== $row['validated'] ? $row['validated'] : __( 'Not validated', 'serfe-ai-discovery' );
 			printf(
@@ -706,7 +707,7 @@ final class Settings {
 				esc_html( $row['next'] )
 			);
 		}
-		echo '</tbody></table>';
+		echo '</tbody></table></div>';
 		echo '<p class="description" style="margin-top: 14px;">' . esc_html__( '✅ ready · ⚠️ needs attention · ❌ not available · ➖ disabled, not validated or not applicable.', 'serfe-ai-discovery' ) . '</p>';
 		printf( '<form method="post" action="%s" style="margin-top: 12px;"><input type="hidden" name="action" value="serfe_ai_discovery_readiness_refresh"><input type="hidden" name="return_tab" value="overview">', esc_url( admin_url( 'admin-post.php' ) ) );
 		wp_nonce_field( 'serfe_ai_discovery_readiness_refresh' );
@@ -772,7 +773,7 @@ final class Settings {
 
 		$logo = 'serfe-logo-white.webp';
 		printf(
-			'<div class="serfe-help-serfe-card" style="max-width: 900px; margin-top: 24px; padding: 20px 24px; border-radius: 4px; background: linear-gradient(45deg, #133f6f, #062446); color: #fff;"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;"><a href="%1$s" target="_blank" rel="noopener noreferrer" aria-label="%2$s"><img src="%3$s" alt="%4$s" style="display: block; width: 140px; height: auto; max-width: 100%%;"></a><span style="font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #c0d8f0;">%5$s</span></div><h3 style="color: #fff; font-size: 1.3em; margin: 0 0 12px; font-weight: 700;">%6$s</h3><p style="color: #e2eaf4; font-size: 14px; line-height: 1.6; margin: 0 0 20px; max-width: 820px;">%7$s</p><p style="margin-bottom: 0;"><a class="serfe-help-contact-button" href="%8$s" target="_blank" rel="noopener noreferrer">%9$s <span aria-hidden="true">&nearr;</span></a></p></div>',
+			'<div class="serfe-help-serfe-card" style="max-width: 900px; margin-top: 24px; padding: 20px 24px; border-radius: 4px; background: linear-gradient(45deg, #133f6f, #062446); color: #fff;"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;"><a href="%1$s" target="_blank" rel="noopener noreferrer" aria-label="%2$s"><img src="%3$s" alt="%4$s" style="display: block; width: 140px; height: auto; max-width: 100%%;"></a><span style="font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #c0d8f0;">%5$s</span></div><h3 style="color: #fff; font-size: 1.3em; margin: 0 0 12px; font-weight: 700;">%6$s</h3><p style="color: #e2eaf4; font-size: 14px; line-height: 1.6; margin: 0 0 20px; max-width: 820px;">%7$s</p><p style="margin-bottom: 0;"><a class="serfe-help-contact-button" href="%8$s" target="_blank" rel="noopener noreferrer">%9$s <span class="serfe-help-contact-button__arrow" aria-hidden="true">&nearr;</span></a></p></div>',
 			esc_url( 'https://www.serfe.com/?utm_source=serfe-ai-discovery' ),
 			esc_attr__( 'Visit Serfe', 'serfe-ai-discovery' ),
 			esc_url( SERFE_AI_DISCOVERY_URL . 'assets/' . $logo ),
